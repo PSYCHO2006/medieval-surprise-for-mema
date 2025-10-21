@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medieval Surprise for Ama</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=MedievalSharp&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cinzel', serif; color: #e6d3a7; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; position: relative; overflow-x: hidden; background: #1a0f07; }
+        .background-image { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2089&q=80'); background-size: cover; background-position: center; background-repeat: no-repeat; z-index: -1; filter: brightness(0.6) sepia(0.4); }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 15, 7, 0.7); z-index: -1; }
+        .container { max-width: 900px; width: 100%; text-align: center; position: relative; z-index: 2; }
+        .header { margin-bottom: 30px; position: relative; }
+        h1 { font-family: 'MedievalSharp', cursive; font-size: 3.5rem; color: #d4af37; text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.8); margin-bottom: 10px; letter-spacing: 3px; }
+        .subtitle { font-size: 1.3rem; color: #b89b5f; font-style: italic; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); }
+        .papers-container { position: relative; margin: 40px auto; width: 320px; height: 420px; perspective: 1000px; }
+        .papers-carousel { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+        .paper { position: absolute; width: 100%; height: 100%; background: #f5e8c8; color: #4e342e; padding: 30px; border-radius: 8px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6); border: 2px solid #8d6e63; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: left; background-image: linear-gradient(to bottom, rgba(139, 69, 19, 0.1) 1px, transparent 1px); background-size: 100% 24px; transform: rotateY(0deg) translateZ(0px); transition: all 0.8s ease; opacity: 0; pointer-events: none; }
+        .paper.active { opacity: 1; pointer-events: all; transform: rotateY(0deg) translateZ(0px) scale(1); z-index: 3; }
+        .paper.prev { opacity: 0.7; transform: rotateY(-15deg) translateZ(-50px) scale(0.9); z-index: 2; }
+        .paper.next { opacity: 0.7; transform: rotateY(15deg) translateZ(-50px) scale(0.9); z-index: 2; }
+        .paper-content { font-family: 'Cinzel', serif; line-height: 1.7; font-size: 1.1rem; max-height: 100%; overflow-y: auto; padding-right: 10px; }
+        .paper-content p { margin-bottom: 18px; text-shadow: 0.5px 0.5px 1px rgba(0, 0, 0, 0.1); }
+        .signature { margin-top: 25px; text-align: right; font-style: italic; color: #8b4513; font-weight: bold; width: 100%; }
+        .paper-number { position: absolute; bottom: 15px; right: 20px; color: #8b4513; font-size: 0.9rem; font-style: italic; }
+        .navigation { display: flex; justify-content: center; gap: 20px; margin-top: 25px; }
+        .nav-btn { background: rgba(212, 175, 55, 0.8); color: #5d4037; border: none; padding: 12px 20px; border-radius: 8px; font-family: 'Cinzel', serif; font-size: 1.1rem; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+        .nav-btn:hover { background: #d4af37; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4); }
+        .audio-player { margin-top: 40px; background: rgba(93, 64, 55, 0.85); padding: 18px 30px; border-radius: 12px; border: 3px solid #d4af37; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4); max-width: 450px; margin-left: auto; margin-right: auto; backdrop-filter: blur(5px); }
+        .song-title { color: #d4af37; margin-bottom: 12px; font-size: 1.3rem; font-family: 'MedievalSharp', cursive; }
+        .youtube-player { width: 100%; border-radius: 8px; overflow: hidden; }
+        .skyrim-logo { position: absolute; z-index: 1; opacity: 0.7; filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5)); }
+        .logo-top-left { top: 20px; left: 20px; font-size: 35px; color: #d4af37; }
+        .logo-top-right { top: 20px; right: 20px; font-size: 35px; color: #d4af37; }
+        .logo-bottom-left { bottom: 20px; left: 20px; font-size: 35px; color: #d4af37; }
+        .logo-bottom-right { bottom: 20px; right: 20px; font-size: 35px; color: #d4af37; }
+        .princess-logo { font-size: 45px !important; }
+        @keyframes skyrimFloat { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5)); } 33% { transform: translateY(-8px) rotate(2deg) scale(1.05); filter: drop-shadow(3px 4px 6px rgba(0, 0, 0, 0.6)); } 66% { transform: translateY(4px) rotate(-1deg) scale(0.98); filter: drop-shadow(1px 1px 3px rgba(0, 0, 0, 0.4)); } }
+        @media (max-width: 768px) { h1 { font-size: 2.8rem; } .papers-container { width: 300px; height: 400px; } .paper { padding: 25px; } .skyrim-logo { font-size: 28px; } .princess-logo { font-size: 35px !important; } }
+        @media (max-width: 480px) { h1 { font-size: 2.2rem; } .papers-container { width: 280px; height: 380px; } .paper { padding: 20px; } .paper-content { font-size: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="background-image"></div>
+    <div class="overlay"></div>
+    <div class="skyrim-logo logo-top-left">⚔️</div>
+    <div class="skyrim-logo logo-top-right princess-logo">👸</div>
+    <div class="skyrim-logo logo-bottom-left">🛡️</div>
+    <div class="skyrim-logo logo-bottom-right">🏹</div>
+    <div class="container">
+        <div class="header">
+            <h1>Happy Birthday, Ama</h1>
+            <div class="subtitle">A Skyrim Adventure from memed</div>
+        </div>
+        <div class="papers-container">
+            <div class="papers-carousel" id="papersCarousel">
+                <div class="paper active" data-index="0">
+                    <div class="paper-content">
+                        <p><strong>My Dearest Ama,</strong></p>
+                        <p>On this special day, I wanted to send you a message worthy of the Dragonborn to wish you the happiest of birthdays.</p>
+                        <p>May your day be filled with epic adventures, joyful laughter, and all the treasures that make your heart sing.</p>
+                        <div class="signature"><p>Always,</p><p>memed</p></div>
+                        <div class="paper-number">1/7</div>
+                    </div>
+                </div>
+                <div class="paper" data-index="1">
+                    <div class="paper-content">
+                        <p>You deserve all the happiness in Tamriel and beyond. Your spirit shines brighter than the sun over the Throat of the World.</p>
+                        <p>May this year bring you countless moments of joy, success in all your endeavors, and adventures that become legendary tales.</p>
+                        <p>Your kindness and strength inspire everyone around you, just as the heroes of old inspired generations.</p>
+                        <div class="signature"><p>With admiration,</p><p>memed</p></div>
+                        <div class="paper-number">2/7</div>
+                    </div>
+                </div>
+                <div class="paper" data-index="2">
+                    <div class="paper-content">
+                        <p>Though we may be separated by mountains and seas, know that you are always in my thoughts, like the constant northern stars above Skyrim.</p>
+                        <p>Have a magnificent celebration, surrounded by those who cherish you as much as I do.</p>
+                        <p>May the Nine Divines bless your path and may your journey through this year be as epic as the sagas of old.</p>
+                        <div class="signature"><p>With eternal friendship,</p><p>memed</p></div>
+                        <div class="paper-number">3/7</div>
+                    </div>
+                </div>
+                <div class="paper" data-index="3">
+                    <div class="paper-content">
+                        <p>I love you so much Ama, the moment I looked into your eyes from the first day I knew you were special,</p>
+                        <p>You were always really special to me from the beginning, I have always felt connected with you no matter what happened,</p>
+                        <p>I have always looked at you with loving eyes and admiring,</p>
+                        <div class="paper-number">4/7</div>
+                    </div>
+                </div>
+                <div class="paper" data-index="4">
+                    <div class="paper-content">
+                        <p>I have never in my life felt so in love, so determined to make you happy and safe,</p>
+                        <p>I will never in my life hurt you, raise my voice, or force you to do anything you feel uncomfortable doing,</p>
+                        <p>I love you and my heart only wants you, I want you, I need you more than anything in the world,</p>
+                        <div class="paper-number">5/7</div>
+                    </div>
+                </div>
+                <div class="paper" data-index="5">
+                    <div class="paper-content">
+                        <p>More than breathing I crave you, I crave your touch, your love, your spark in my life,</p>
+                        <p>You mean everything to me, and one day we are going to have what everyone wishes for,</p>
+                        <p>Our happily ever after, our happy ending, our own white picket fence with our kids all around,</p>
+                        <div class="paper-number">6/7</div>
+                    </div>
+                </div>
+                <div class="paper" data-index="6">
+                    <div class="paper-content">
+                        <p>And me always loving you to eternity, it's YOU or nothing,</p>
+                        <p>Je t'aime tellement mon amour,</p>
+                        <div class="signature"><p>Forever,</p><p>memed</p></div>
+                        <div class="paper-number">7/7</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn">← Previous</button>
+            <button class="nav-btn" id="nextBtn">Next →</button>
+        </div>
+        <div class="audio-player">
+            <div class="song-title">Skyrim Ambience & Music</div>
+            <div class="youtube-player">
+                <iframe width="100%" height="200" src="https://www.youtube.com/embed/FjjXc70IPuc?si=rHw4jARrb1xZXI9v" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const papers = document.querySelectorAll('.paper');
+            const totalPapers = papers.length;
+            let currentPaper = 0;
+            const logos = document.querySelectorAll('.skyrim-logo');
+            logos.forEach(logo => {
+                logo.style.animation = `skyrimFloat ${4 + Math.random() * 4}s infinite ease-in-out`;
+            });
+            updatePapers();
+            document.getElementById('prevBtn').addEventListener('click', prevPaper);
+            document.getElementById('nextBtn').addEventListener('click', nextPaper);
+            function updatePapers() {
+                papers.forEach((paper, index) => {
+                    paper.classList.remove('active', 'prev', 'next');
+                    if (index === currentPaper) {
+                        paper.classList.add('active');
+                    } else if (index === (currentPaper - 1 + totalPapers) % totalPapers) {
+                        paper.classList.add('prev');
+                    } else if (index === (currentPaper + 1) % totalPapers) {
+                        paper.classList.add('next');
+                    }
+                });
+            }
+            function nextPaper() {
+                currentPaper = (currentPaper + 1) % totalPapers;
+                updatePapers();
+            }
+            function prevPaper() {
+                currentPaper = (currentPaper - 1 + totalPapers) % totalPapers;
+                updatePapers();
+            }
+            let startX = 0;
+            let endX = 0;
+            document.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].clientX;
+            });
+            document.addEventListener('touchend', (e) => {
+                endX = e.changedTouches[0].clientX;
+                handleSwipe();
+            });
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                const diff = startX - endX;
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        nextPaper();
+                    } else {
+                        prevPaper();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
